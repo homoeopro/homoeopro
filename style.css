@@ -61,3 +61,7 @@ footer a{margin:0 6px}
 
 .emo{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;border:0}
 .nootp,.card p.nootp{margin:12px 0 14px;padding:10px 12px;border-left:4px solid #c0392b;background:#fdecea;border-radius:8px;color:#5b1a12!important;font-size:14.5px;line-height:1.45}
+
+.trialbar{display:block;background:#f0b83a;color:#1d2d28;text-align:center;padding:9px 16px;font-size:15.5px;text-decoration:none;line-height:1.4}
+.trialbar:hover{background:#f3c55a}
+.tipbox{max-width:820px;margin:26px auto 0;background:#fff8e6;border:1px solid #f0d890;border-left:5px solid #f0b83a;border-radius:12px;padding:14px 16px;font-size:15px;line-height:1.55;color:#4a3a10}
