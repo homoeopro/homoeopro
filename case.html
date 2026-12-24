@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Homoeopathic case taking trial</title>
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Homoeopathic case taking, by tapping">
+<meta property="og:description" content="एक केस टैप करके भरिए और अपनी राय दीजिए।">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101a17);--ink:light-dark(#17241f,#e8f0ec);--mut:light-dark(#56665f,#a3b5ad);--line:light-dark(#cfdcd6,#33463f);--soft:light-dark(#edf5f1,#1a2824);--g:light-dark(#285b50,#8fd0bd);--on:light-dark(#fff,#0d1a16);--red:light-dark(#b42318,#ff9b8f);--head:#285b50}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;overflow-x:clip}
+header{background:var(--head);color:#fff;padding:22px 16px}header>div,main{max-width:720px;margin:auto}
+h1{font-size:27px;line-height:1.15;margin:0 0 8px}header p{margin:0;max-width:60ch}
+main{padding:4px 16px 48px}section{padding:22px 0 6px;border-bottom:1px solid var(--line)}
+h2{font-size:20px;margin:0 0 4px}h3{font-size:17px;margin:0}p{margin:6px 0 12px}.n{font-size:14px;color:var(--mut)}
+button,.btn{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:9px 14px;min-height:44px;cursor:pointer}
+.k{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}.k button{font-size:15px}
+button[aria-pressed=true]{background:var(--g);border-color:var(--g);color:var(--on);font-weight:600}
+.red .n{color:var(--red)}.red button[aria-pressed=true]{background:var(--red);border-color:var(--red)}
+input,textarea{width:100%;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin:0 0 10px}
+:is(button,input,textarea,a,summary):focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.box{background:var(--soft);border-radius:14px;padding:14px;margin:4px 0 14px}
+.row{display:flex;gap:12px;align-items:baseline;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 2px;background:none}
+.row b{flex:0 0 116px;font-weight:600}.row span{flex:1;color:var(--mut);overflow-wrap:anywhere}.row i{font-style:normal;color:var(--g);font-size:20px;line-height:1}.row.has span{color:var(--ink)}
+.row[aria-expanded=true]{color:var(--g)}
+.main{display:inline-flex;align-items:center;justify-content:center;background:var(--head);border-color:var(--head);color:#fff;border-radius:12px;font-weight:600;text-decoration:none;padding:11px 18px}
+a.btn{display:inline-flex;align-items:center;text-decoration:none;border-radius:12px}.act{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 18px}
+dl{margin:8px 0}dt{font-size:14px;color:var(--mut);margin-top:10px}dd{margin:0;overflow-wrap:anywhere;white-space:pre-line}
+</style></head><body>
+<header><div><h1>Homoeopathic case taking, by tapping</h1><p>एक केस भरकर देखिए और बताइए कि आपकी केस टेकिंग इससे हो सकती है या नहीं। मरीज़ का असली नाम या मोबाइल न लिखें।</p></div></header>
+<main>
+<section><h2>Chief complaints</h2><p class="n">Type in English, Hinglish or Hindi, or tap one. Tap a symptom again for ++ and +++, a fourth tap removes it.</p>
+<input id="find" type="search" autocomplete="off" aria-label="Find a complaint" placeholder="stone, ghutna, kamar, safed pani, period"><div class="k" id="list"></div><div id="form"></div></section>
+<section><h2>Physical generals</h2><p class="n">Tap a line to open it.</p><div id="s0"></div></section>
+<section><h2>Mental generals and sleep</h2><div id="s1"></div></section>
+<section><h2>History</h2><div id="s2"></div></section>
+<section><h2>Your case sheet</h2><div id="sheet"></div><div class="act"><button class="main" id="copy" type="button">Copy case</button><button id="clear" type="button">Start a new case</button></div><p class="n" id="msg" role="status">The case stays on this phone until you send it.</p></section>
+<section><h2>आपकी राय</h2><p>केस भरने के बाद ये चार जवाब दीजिए।</p><label for="who">आपका नाम</label><input id="who" autocomplete="name" placeholder="Dr."><div id="fb"></div><label for="fbt">क्या जोड़ें, हटाएँ या बदलें?</label><textarea id="fbt" rows="3"></textarea>
+<div class="act"><a class="main" id="wa" href="https://wa.me/" target="_blank" rel="noopener">पूरा केस और राय WhatsApp करें</a><button id="pdf" type="button">PDF बनाकर भेजें</button><button id="fbc" type="button">केस और राय कॉपी करें</button></div><p class="n" id="fbm" role="status">दोनों बटन से आपका भरा हुआ केस और राय साथ जाते हैं। WhatsApp में उसी डॉक्टर को चुनें जिसने यह लिंक भेजा है।</p></section>
+</main>
+<script>{
+// Complaints: name|search words|often comes with, then one line per group of symptoms ("!" = needs attention)
+const COMPLAINTS=`Headache|head,sir dard,sirdard,migraine,सिर|Acidity / Heartburn,Neck pain
+Side:Right,Left,Both sides,Changes side
+Where:Forehead,Temple,Top of head,Back of head,Around eyes
+Feels like:Throbbing,Bursting,Heaviness,Pressing,Stitching
+Worse:Sun,Noise,Light,Motion,Missed meal,Less sleep,Stress,Before menses,Strong smell
+Better:Tight bandage,Rest,Sleep,Dark room,Cold application,Vomiting
+With it:Nausea,Vomiting,Blurred vision,Flashes before eyes,Giddiness,Neck pain
+!:Sudden very severe,Weakness of a limb,With fever and stiff neck
+Kidney stone|kidney,renal,stone,pathri,gurde,पथरी,गुर्दे|Burning urination,Low back pain
+Side:Right,Left,Both sides
+Where:Flank,Back,Lower abdomen,Groin,Goes from flank to groin,Goes to testis / labia,Goes to leg
+Feels like:Sharp,Cutting,Comes in waves,Constant dull ache
+Worse:Motion,Jolting,Before urination,During urination,Drinking less water,Lying on painful side,Sitting
+Better:Bending double,Hot application,Walking about,After passing urine
+Urine:Burning,Blood in urine,Frequent urging,Scanty,Cloudy,Bad smell,Passed gravel
+With it:Nausea,Vomiting,Restlessness,Sweating,Cannot sit or sleep
+!:Cannot pass urine,Fever with chills
+Burning urination|urine,uti,peshab,jalan,burning,पेशाब,जलन|Kidney stone,Leucorrhoea
+When:Before urination,During urination,After urination,All the time
+Urine:Frequent,Sudden urging,Few drops only,Cloudy,Bad smell,Blood in urine,Dark yellow
+Worse:Drinking less water,After coition,Cold weather,Holding urine
+Better:Drinking water,After passing urine
+With it:Lower abdomen pain,Itching,Weakness
+!:Fever with chills,Pain in flank,Vomiting
+Knee pain|knee,ghutna,ghutne,joint,गठिया,घुटने,घुटना|Low back pain,Other joint pain
+Side:Right,Left,Both sides,Began right then left,Began left then right
+Where:Front,Back of knee,Inner side,Outer side,Goes to leg
+Feels like:Aching,Stitching,Stiffness,Weakness,Cracking on motion,Gives way,Like a splinter
+Worse:Climbing stairs,Getting down stairs,Getting up from sitting,First motion,Long walking,Squatting,Cold weather,Damp weather,Night,Folding legs,Change of position
+Better:Rest,Continued motion,Hot application,Cold application,Pressure,Massage,Sitting,Stretching leg
+With it:Swelling,Hot to touch,Morning stiffness,Cannot sit cross-legged,Limping
+!:Red hot joint with fever,After an injury,Cannot bear weight
+Low back pain|back,kamar,backache,sciatica,slip disc,कमर|Knee pain,Kidney stone
+Where:Middle,Right side,Left side,Goes to hip,Goes down right leg,Goes down left leg
+Feels like:Aching,Shooting,Burning,Stiffness,As if broken
+Worse:Bending,Lifting,Sitting long,Standing long,Walking,First motion,Coughing,Morning
+Better:Lying down,Lying on hard bed,Continued motion,Hot application,Pressure,Walking
+With it:Numbness in leg,Tingling,Weakness of leg,Muscle spasm
+!:Loss of urine or stool control,Numbness around private parts,Fever,After a fall,Weight loss
+Neck pain|neck,cervical,gardan,गर्दन|Headache,Giddiness
+Where:Back of neck,Right side,Left side,Goes to shoulder,Goes down right arm,Goes down left arm
+Feels like:Stiffness,Aching,Drawing,Burning
+Worse:Turning head,Long screen work,Wrong pillow,Cold air,Morning
+Better:Hot application,Rest,Massage,Motion
+With it:Giddiness,Headache,Tingling in hand,Numbness in hand
+!:Weakness of arm or leg,After an injury,Fever with stiff neck
+Other joint pain|joint,arthritis,gathiya,jodo,uric,जोड़|Knee pain,Low back pain
+Where:Fingers,Wrist,Elbow,Shoulder,Ankle,Heel,Big toe,Moves from joint to joint
+Feels like:Aching,Stitching,Stiffness,Swelling,Burning
+Worse:Morning,Night,First motion,Motion,Cold weather,Damp weather,Before rain
+Better:Rest,Continued motion,Hot application,Cold application,Pressure
+With it:Morning stiffness over 1 hour,Redness,Heat,Deformity,Fatigue
+!:Single red hot joint with fever,After an injury
+Leucorrhoea|leuco,white discharge,safed pani,vaginal,likoria,ल्यूकोरिया,सफेद पानी,सफ़ेद पानी|Menses complaint,Low back pain,Burning urination
+Colour:White,Milky,Yellow,Greenish,Brown,Clear
+Type:Thin watery,Thick,Like egg white,Curdy,Frothy,Sticky
+Amount:Scanty,Profuse,Needs pad,Stains cloth
+Smell:No smell,Fishy smell,Offensive
+When:Before menses,After menses,Between menses,All the time,After urination,Daytime only
+With it:Itching,Burning,Soreness,Backache,Weakness,Pain in lower abdomen
+!:Blood in discharge,Bleeding after coition,Fever with lower abdomen pain,After menopause
+Menses complaint|mens,period,mc,mahavari,masik,pcod,pcos,dysmenorrh,माहवारी,मासिक,पीरियड|Leucorrhoea,Low back pain
+Main trouble:Painful,Heavy,Scanty,Late,Early,Irregular,Stopped,Spotting between periods
+Flow:Bright red,Dark,Clotted,Watery,Offensive,Lasts 1-2 days,Lasts over 8 days
+Pain when:Before flow,First day,During flow,After flow
+Pain where:Lower abdomen,Back,Thighs
+Feels like:Cramping,Bearing down,Heaviness
+Better:Hot application,Bending double,Pressure,When flow starts,Rest
+With it:Irritability,Weeping,Breast tenderness,Headache,Nausea,Loose stool,Weakness,Acne,Hair on face,Weight gain,Dark skin on neck
+!:Pad soaked every hour,Possible pregnancy,Bleeding after menopause,Bleeding after coition
+Acidity / Heartburn|acid,gas,heart burn,gerd,stomach,pet,एसिडिटी,गैस|Constipation,Headache
+Main trouble:Burning behind breastbone,Sour belching,Food comes up,Bloating,Gas,Fullness after little food
+Worse:After eating,Spicy food,Fried food,Tea / coffee,Empty stomach,Lying down,Night,Stress
+Better:Belching,Passing gas,Cold drinks,Warm drinks,Eating,Sitting up
+With it:Nausea,Vomiting,Bitter taste,Headache,Constipation,Hoarseness
+!:Difficulty swallowing,Black stool,Vomiting blood,Weight loss,Chest pain on exertion
+Constipation|kabz,kabj,constip,stool,कब्ज|Piles / Fissure,Acidity / Heartburn
+Stool:Hard,Dry balls,Large,Soft but difficult,Once in 2-3 days,Once in 4+ days
+Urging:No urging,Frequent but little,Has to strain,Never feels finished
+Worse:Travelling,Sitting job,Drinking less water,During pregnancy,Before menses
+Better:Warm water,Fruit / fibre,After tea,Walking
+With it:Gas,Headache,Loss of appetite,Pain in anus,Bleeding
+!:Blood in stool,Weight loss,Vomiting with no gas passing,Recent change over age 45
+Piles / Fissure|pile,bawasir,fissure,haemorr,hemorr,bleeding,बवासीर|Constipation
+Main trouble:Bleeding,Pain,Itching,Lump comes out,Burning
+Bleeding:Bright red,Drops after stool,On stool,Profuse,None
+Pain when:During stool,After stool for hours,Sitting,Walking
+Worse:Hard stool,Spicy food,Sitting long,Night
+Better:Cold application,Warm sitz bath,Lying down
+Lump:Goes back itself,Pushed back by hand,Stays out
+!:Dark or black blood,Weight loss,Pus with fever
+Loose motions|diarr,dast,loose,ibs,दस्त|Acidity / Heartburn
+Stool:Watery,With mucus,With undigested food,Offensive,Yellow,Green,Frothy
+How often:2-3 a day,4-6 a day,Over 6 a day
+Worse:After eating,After milk,Morning on waking,Spicy food,Before an event / anxiety,Night
+Better:After stool,Hot application,Bending double,Rest
+With it:Cramps,Gas,Nausea,Vomiting,Weakness
+!:Blood in stool,Very little urine,Fever,In a small child or old person
+Cough|khansi,khasi,cough,balgam,खांसी,खाँसी|Breathlessness / Asthma,Cold / Allergy
+Type:Dry,With phlegm,Barking,Tickling in throat,In long bouts
+Phlegm:White,Yellow,Green,Sticky,Difficult to bring up,Easy
+Worse:Night,Morning,Lying down,Talking,Cold air,Cold drinks,Dust,After eating
+Better:Warm drinks,Sitting up,Open air,Bringing up phlegm
+With it:Fever,Sore throat,Running nose,Hoarseness,Chest pain,Vomiting,Urine escapes
+!:Blood in phlegm,Breathless at rest,Weight loss or night sweats,Longer than 2 weeks
+Breathlessness / Asthma|asthma,saans,dama,breath,सांस,साँस,दमा|Cough,Cold / Allergy
+Main trouble:Wheezing,Short breath,Tight chest,Cough at night
+Worse:Night,Early morning,Cold air,Dust,Exertion,Change of weather,Lying down,Laughing / crying
+Better:Sitting up,Bending forward,Warm drinks,Open air,Inhaler
+With it:Cough,Phlegm,Sneezing,Anxiety,Sweating
+!:Cannot speak full sentences,Blue lips,Chest pain,Swelling of feet
+Cold / Allergy|cold,sneez,jukam,nazla,sinus,allerg,nose,जुकाम,छींक,नाक|Cough,Headache
+Main trouble:Sneezing,Running nose,Blocked nose,Itching in nose,Loss of smell
+Discharge:Watery,Thick white,Yellow,Green,Burning the skin,Drips into throat
+Side:Right,Left,Both sides,Changes side
+Worse:Morning,Night,Dust,Cold air,Change of weather,Strong smell,AC room
+Better:Open air,Warm room,Steam,Warm drinks
+With it:Watery eyes,Itching eyes,Headache,Heaviness of face,Fever,Snoring
+!:Swelling around eye,Severe face pain with fever
+Skin itching / Eczema|skin,itch,khujli,eczema,daad,ringworm,urticaria,rash,खुजली,दाद,त्वचा|Skin psoriasis
+Where:Face,Scalp,Neck,Elbow folds,Behind knees,Hands,Feet,Groin,Whole body
+Looks:Dry,Oozing,Red,Scaly,Ring shaped,Raised wheals,Cracked,Thick skin
+Feels like:Itching,Burning,Stinging,Bleeds on scratching
+Worse:Night,Warmth of bed,Sweating,Bathing,Winter,Summer,Soap,Wool,Stress,Some food
+Better:Cold application,Warm water,Scratching,Oil / moisturiser
+!:Pus with fever,Swelling of lips or face,Blisters all over
+Skin psoriasis|psoria,scal,सोरायसिस|Skin itching / Eczema,Other joint pain
+Where:Scalp,Elbows,Knees,Back,Palms,Soles,Nails,Whole body
+Looks:Red patches,Silvery scales,Cracks,Pitted nails
+Feels like:Itching,Burning,Pain,Bleeds when scale removed
+Worse:Winter,Stress,Injury to skin,Alcohol,Throat infection
+Better:Sunlight,Summer,Oil / moisturiser
+With it:Joint pain,Dandruff
+!:Whole body red,Pus spots with fever
+Acne|acne,pimple,muhase,मुंहासे,मुँहासे|Menses complaint
+Where:Forehead,Cheeks,Chin,Back,Chest
+Looks:Blackheads,Whiteheads,Red pimples,With pus,Deep painful lumps,Leaves scars,Leaves dark marks
+Worse:Before menses,Oily food,Sweets,Milk products,Stress,Summer,Cosmetics
+With it:Itching,Oily skin,Dandruff,Irregular menses
+Hair fall|hair,baal,bal,dandruff,बाल|Acne
+Pattern:All over,From front,From crown,Round patches,Widening parting
+Began:After fever,After delivery,After stress,After dieting,Since childhood
+With it:Dandruff,Itching scalp,Oily scalp,Dry hair,Early greying,Weakness
+Worse:Washing hair,Combing,Hard water,Winter
+Giddiness|chakkar,vertigo,giddi,dizz,चक्कर|Neck pain,Headache
+Feels like:Room spins,Light headed,Unsteady walking,As if falling
+Worse:Turning in bed,Getting up,Looking up,Turning head,Travelling,Empty stomach
+Better:Lying still,Closing eyes,Eating
+With it:Nausea,Vomiting,Ringing in ears,Less hearing,Headache
+!:Slurred speech,Weakness of a limb,Fainting,Chest pain
+Fever|bukhar,fever,बुखार|Cough,Loose motions
+Pattern:Continuous,Comes and goes,Every evening,Alternate days
+Stage:Chill first,Heat without chill,With sweating,Sweat brings relief
+Worse:Evening,Night,Uncovering
+Thirst:Large thirst,Small sips often,No thirst
+With it:Body ache,Headache,Cough,Loose stool,Burning urination,Rash,Weakness
+!:Very drowsy or confused,Stiff neck,Bleeding spots,Breathless,Over 5 days`;
+// Case history fields: name:options
+const FIELDS=[`Thermal:Hot,Chilly,Ambithermal,Wants fan,Wants covering
+Appetite:Good,Less,Excessive,Full after little food,Hungry at night
+Thirst:Large quantity,Small sips often,Less,Thirstless,Dry mouth without thirst,Wants cold water,Wants warm water
+Desires:Sweet,Salty,Sour,Spicy,Fish,Egg,Meat,Milk,Fried food,Cold drinks,Warm food,Ice,Tea / coffee,Not specific
+Aversions:Milk,Sweet,Sour,Bitter,Fatty food,Meat,Egg,Bread / roti,Not specific
+Does not suit:Milk,Fatty food,Sour,Spicy,Cold food,Egg,Onion,Wheat
+Stool:Normal,Hard,Loose,Irregular,Loose after breakfast,Not satisfied,Has to strain,Offensive
+Urine:Normal,Burning,Frequent,Frequent at night,Offensive,Scanty
+Perspiration:Scanty,Profuse,On head,On face,Palms and soles,Armpits,Covered parts,Offensive,Stains cloth,At night
+Tongue:Clean,White coated,Yellow coated,Dry,Moist,Cracked,Red tip,Teeth marks
+Sensitive to:Sun,Noise,Bright light,Touch,Tight clothes,Strong smell,Weather change,Damp / rain,Moon phases
+Side affected:Right,Left,Right then left,Left then right,No fixed side`,
+`Nature:Mild,Irritable,Weeps easily,Cheerful,Serious,Stubborn,Dominating,Quarrelsome,Indifferent,Hurried,Restless,Very neat,Jealous,Suspicious
+With people:Talks a lot,Quiet,Shy,Keeps things inside,Shares easily,Wants company,Wants to be alone
+Anger:Rarely angry,Shows it,Holds it in,Shouts,Throws things,Weeps with anger,Sorry afterwards,Keeps a grudge,Forgives soon
+Anxious about:Health,Future,Family,Children,Money,Work,Small things,Before an event,Feels guilty
+Fear of:Dark,Being alone,Death,Disease,Heights,Crowd,Closed place,Animals,Thunder,Failure,No fear
+Easily hurt by:Rude words,Criticism,Contradiction,Injustice,Insult,Being ignored,Seeing others in pain
+When consoled:Feels better,Feels worse,Weeps more,Does not like it
+Confidence:Confident,Low confidence,Decides quickly,Cannot decide,Depends on others,Takes responsibility
+Memory, work:Good memory,Forgetful,Forgets names,Poor concentration,Makes mistakes,Slow,Hard working,Lazy
+Mental cause:Grief,Loss of loved one,Love disappointment,Money loss,Insult,Anger held in,Fright,Family quarrels,Work or exam stress,Long domination,Not known
+As a child:Mild,Shy,Stubborn,Naughty,Fearful,Clinging,Weepy,Studious
+Sleep:Sound,Disturbed,Falls asleep late,Wakes at 3 am,Light,Sleepy in day,Not refreshed,On back,On side,On abdomen
+Dreams:Falling from height,Snakes,Dead people,Water,Frightful,Flying,Daily work,Exams,None remembered`,
+`Past illness:Typhoid,Jaundice,Malaria,Dengue,Tuberculosis,Skin disease,Asthma,Surgery,Injury,Nothing important
+Father's side:Diabetes,High BP,Heart disease,Asthma,Tuberculosis,Cancer,Skin disease,Joint disease,Nothing important
+Mother's side:Diabetes,High BP,Heart disease,Asthma,Tuberculosis,Cancer,Skin disease,Joint disease,Nothing important
+Menstrual history:Regular,Irregular,Early,Late,Scanty,Profuse,Painful,Menopause,Not applicable
+Obstetric history:Normal delivery,Caesarean,Miscarriage,Difficulty conceiving,Not applicable
+Vaccination:Complete,Partial,Trouble after vaccine,Not known
+Medicines now:None,BP medicine,Diabetes medicine,Thyroid medicine,Painkillers,Steroids,Hormone pills,Drug allergy
+Habits:Vegetarian,Non-vegetarian,Sitting work,Physical work,Late nights,Irregular meals
+Addictions:None,Tobacco,Smoking,Alcohol,Tea / coffee`];
+const ASK=[["भरना कैसा लगा?",["आसान","ठीक","मुश्किल"]],["कितना समय लगा?",["5 मिनट से कम","5-10 मिनट","10 मिनट से ज़्यादा"]],["क्या आपकी केस टेकिंग इससे हो सकती है?",["हाँ","कुछ हद तक","नहीं"]],["क्या इसे रोज़ इस्तेमाल करेंगे?",["हाँ","शायद","नहीं"]]];
+const COMMON=[["Since",["Few days","Few weeks","Few months","1 year","2-5 years","Over 5 years"]],["Began after",["Injury","Getting cold or wet","Grief","Anger","Fright","Fever","Delivery","Stopped skin disease","Long medicine use","Not known"]],["Pattern",["Constant","In attacks","Morning","Evening","Night","Same time daily"]]];
+const OTHER=[["Side",["Right","Left","Both sides","Changes side"]],["Feels like",["Pain","Burning","Itching","Swelling","Weakness","Stiffness","Numbness"]],["Worse",["Morning","Night","Motion","Rest","Cold","Heat","After eating","Touch"]],["Better",["Rest","Motion","Cold","Hot application","Pressure","Open air"]]];
+const parse=l=>{const i=l.indexOf(":");return [l.slice(0,i),l.slice(i+1).split(",")];};
+const C=[];COMPLAINTS.split("\n").forEach(l=>{const p=l.split("|");if(p.length===3)C.push({n:p[0],a:p[1].split(","),r:p[2].split(","),g:COMMON.slice()});else C.at(-1).g.push(parse(l));});
+const F=FIELDS.map(s=>s.split("\n").map(parse));
+const $=i=>document.getElementById(i),KEY="hp-case-trial-1";
+const fresh=()=>({c:[],cur:"",f:{},fb:{},fbt:"",who:""});
+let S=fresh(),open="";
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
+const mk=(o,n)=>o+(n>1?" "+"+".repeat(n):"");
+const btn=(t,on,fn)=>{const b=el("button","",t);b.type="button";if(on!=null)b.setAttribute("aria-pressed",!!on);b.onclick=()=>fn(b);return b;};
+const def=n=>C.find(x=>x.n===n)||{n:n,a:[],r:[],g:COMMON.concat(OTHER)};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+// one row of taps: off, on, ++, +++, off
+function taps(opts,pre,st,done){const r=el("div","k");opts.forEach(o=>{const id=pre+"|"+o;r.append(btn(mk(o,st.on[id]),st.on[id],b=>{const n=((st.on[id]||0)+1)%4;if(n)st.on[id]=n;else delete st.on[id];b.textContent=mk(o,n);b.setAttribute("aria-pressed",!!n);done();}));});return r;}
+const chosen=(opts,pre,st)=>opts.filter(o=>st.on[pre+"|"+o]).map(o=>mk(o,st.on[pre+"|"+o]));
+function text(id,ph,st,done){const i=el("input");i.id=id;i.placeholder=ph;i.setAttribute("aria-label",ph);i.autocomplete="off";i.value=st.t;i.oninput=()=>{st.t=i.value;done();};return i;}
+function list(){const q=$("find").value.trim(),l=q.toLowerCase();
+  const M=!l?C:C.filter(x=>x.a.some(a=>a.startsWith(l)||(a.length>2&&l.includes(a)))||l.split(/\s+/).every(w=>(" "+x.n.toLowerCase()).includes(" "+w)));
+  $("list").replaceChildren(...M.map(x=>btn(x.n,S.c.some(c=>c.n===x.n),()=>pick(x.n))));
+  if(l&&!M.some(x=>x.n.toLowerCase()===l))$("list").append(btn("+ Add \u201c"+q+"\u201d",null,()=>pick(q)));}
+function pick(n){if(!S.c.some(c=>c.n===n))S.c.push({n:n,on:{},t:""});S.cur=n;$("find").value="";list();form();changed();$("form").scrollIntoView({block:"start"});}
+function form(){const st=S.c.find(c=>c.n===S.cur),f=$("form");if(!st){f.replaceChildren();return;}
+  const x=def(st.n),d=el("div","box");d.append(el("h3","",x.n));
+  x.g.forEach(([k,v])=>{const w=el("div",k==="!"?"red":"");w.append(el("div","n",k==="!"?"Needs attention":k),taps(v,k,st,changed));d.append(w);});
+  d.append(text("own-words","Anything else, in the patient's own words",st,changed));
+  const r=x.r.filter(n=>!S.c.some(c=>c.n===n));if(r.length){const k=el("div","k");r.forEach(n=>k.append(btn("+ "+n,null,()=>pick(n))));d.append(el("div","n","Often comes with"),k);}
+  const a=el("div","act");a.append(btn("Done, add another complaint",null,()=>{S.cur="";form();changed();$("find").focus();}),btn("Remove this complaint",null,()=>{S.c=S.c.filter(c=>c.n!==st.n);S.cur="";list();form();changed();}));d.append(a);f.replaceChildren(d);}
+const fst=k=>S.f[k]||(S.f[k]={on:{},t:""});
+const fval=([k,v])=>{const s=S.f[k];return s?chosen(v,k,s).concat(s.t.trim()||[]).join(", "):"";};
+function fields(){F.forEach((G,i)=>{$("s"+i).replaceChildren(...G.flatMap(g=>{const k=g[0],o=open===k,b=el("button","row");b.type="button";b.id="r-"+k.replace(/\W/g,"");b.setAttribute("aria-expanded",o);
+  const sp=el("span"),show=()=>{const v=fval(g);sp.textContent=v||"Tap to fill";b.classList.toggle("has",!!v);};show();b.append(el("b","",k),sp,el("i","",o?"\u2212":"+"));
+  b.onclick=()=>{open=o?"":k;fields();const n=$(b.id);n.focus({preventScroll:true});if(n.getBoundingClientRect().top<0)n.scrollIntoView();};if(!o)return [b];
+  const d=el("div","box"),st=fst(k),up=()=>{show();changed();};d.append(taps(g[1],k,st,up),text("t-"+b.id,"Write more",st,up));
+  const N=F.flat(),nx=N[N.findIndex(z=>z[0]===k)+1];if(nx)d.append(btn("Next: "+nx[0],null,()=>{open=nx[0];fields();$("r-"+nx[0].replace(/\W/g,"")).scrollIntoView({block:"center"});}));return [b,d];}));});}
+function line(c){const x=def(c.n),p=x.g.map(([k,v])=>[k==="!"?"NEEDS ATTENTION":k,chosen(v,k,c).join(", ")]).filter(a=>a[1]).map(a=>a[0]+": "+a[1]);if(c.t.trim())p.push("\u201c"+c.t.trim()+"\u201d");return c.n+(p.length?" | "+p.join(" | "):"");}
+function sheet(){const R=[];if(S.c.length)R.push(["Chief complaints",S.c.map((c,i)=>(i+1)+". "+line(c)).join("\n")]);F.flat().forEach(g=>{const v=fval(g);if(v)R.push([g[0],v]);});return R;}
+function changed(){const R=sheet();if(R.length){const d=el("dl");R.forEach(([a,b])=>d.append(el("dt","",a),el("dd","",b)));$("sheet").replaceChildren(d);}else $("sheet").replaceChildren(el("p","n","What you tap above is written here."));wa();save();}
+const fbText=()=>"Case taking tool, my feedback\n"+(S.who.trim()?"नाम: "+S.who.trim()+"\n":"")+ASK.map(([q])=>q+" "+(S.fb[q]||"-")).join("\n")+(S.fbt.trim()?"\nसुझाव: "+S.fbt.trim():"");
+function feed(){$("fb").replaceChildren(...ASK.flatMap(([q,o])=>{const k=el("div","k");o.forEach(a=>k.append(btn(a,S.fb[q]===a,()=>{S.fb[q]=a;feed();save();})));return [el("div","",q),k];}));wa();}
+const caseText=()=>sheet().map(r=>r[0]+": "+(r[0]==="Chief complaints"?"\n":"")+r[1]).join("\n"),allText=()=>{const c=caseText();return fbText()+(c?"\n\nCASE SHEET\n"+c:"");};
+// very long links can fail, so a long case goes through the phone's share sheet instead
+const LONG=6000;
+function wa(){const t=encodeURIComponent(allText());$("wa").href="https://wa.me/?text="+(t.length>LONG?encodeURIComponent(fbText()+"\n\n(केस लंबा है, PDF अलग से भेज रहे हैं)"):t);}
+async function copy(t,m){try{await navigator.clipboard.writeText(t);$(m).textContent=m==="msg"?"Case copied.":"केस और राय कॉपी हो गई।";}catch(e){$(m).textContent="Could not copy on this phone.";}}
+function all(){list();form();fields();feed();$("fbt").value=S.fbt;$("who").value=S.who;changed();}
+$("find").oninput=list;
+$("copy").onclick=()=>{const R=sheet();if(!R.length){$("msg").textContent="Nothing filled yet.";return;}copy(caseText(),"msg");};
+let sure=0;$("clear").onclick=e=>{const b=e.target;if(!sure){sure=1;b.textContent="Tap again to clear this case";setTimeout(()=>{sure=0;b.textContent="Start a new case";},4000);return;}
+  const o=S;S=fresh();S.fb=o.fb;S.fbt=o.fbt;S.who=o.who;open="";all();scrollTo(0,0);};
+$("who").oninput=()=>{S.who=$("who").value;feed();save();};
+$("fbt").oninput=()=>{S.fbt=$("fbt").value;feed();save();};$("fbc").onclick=()=>copy(allText(),"fbm");
+$("wa").onclick=e=>{if(!sheet().length){e.preventDefault();$("fbm").textContent="पहले ऊपर केस भरिए।";return;}
+  if(encodeURIComponent(allText()).length<=LONG)return;
+  if(navigator.share){e.preventDefault();navigator.share({text:allText()}).catch(x=>{if(x.name!=="AbortError")$("fbm").textContent="नहीं खुल पाया। \u201cPDF बनाकर भेजें\u201d दबाइए।";});}
+  else $("fbm").textContent="केस लंबा है। WhatsApp में राय जाएगी, पूरा केस \u201cPDF बनाकर भेजें\u201d से भेजिए।";};
+// PDF: each page is drawn on a canvas (so Hindi letters join correctly) and stored as a JPEG page
+function pages(){const W=1240,H=1754,M=90,out=[];let c,x,y;
+  const page=()=>{c=document.createElement("canvas");c.width=W;c.height=H;x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,W,H);x.textBaseline="top";y=M;out.push(c);};
+  const put=(t,size,bold,col,gap)=>{const lh=Math.round(size*1.5),font=(bold?"bold ":"")+size+"px system-ui,-apple-system,Roboto,'Noto Sans Devanagari',sans-serif";
+    const w=s=>{x.font=font;return x.measureText(s).width;},draw=s=>{if(y+lh>H-M)page();x.font=font;x.fillStyle=col;x.fillText(s,M,y);y+=lh;};
+    String(t).split("\n").forEach(p=>{let l="";p.split(/\s+/).forEach(k=>{if(l&&w(l+" "+k)>W-2*M){draw(l);l="";}
+      while(w(k)>W-2*M){let n=[...k].length;const a=[...k];while(w(a.slice(0,n).join(""))>W-2*M)n--;draw(a.slice(0,n).join(""));k=a.slice(n).join("");}l=l?l+" "+k:k;});draw(l);});y+=gap;};
+  page();put("Homoeopathic case sheet",46,1,"#285b50",4);
+  put((S.who.trim()?S.who.trim()+"  |  ":"")+new Date().toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"}),26,0,"#56665f",26);
+  sheet().forEach(([a,b])=>{if(y>H-M-110)page();put(a,25,1,"#285b50",0);put(b,29,0,"#17241f",18);});
+  if(ASK.some(([q])=>S.fb[q])||S.fbt.trim()){if(y>H-M-300)page();y+=16;put("आपकी राय",34,1,"#285b50",8);ASK.forEach(([q])=>put(q+"  "+(S.fb[q]||"-"),28,0,"#17241f",4));if(S.fbt.trim())put("सुझाव: "+S.fbt.trim(),28,0,"#17241f",0);}
+  return out;}
+function makePdf(cs){const E=new TextEncoder(),P=[],off=[];let n=0;const add=b=>{if(typeof b==="string")b=E.encode(b);P.push(b);n+=b.length;},obj=(i,s)=>{off[i]=n;add(i+" 0 obj\n"+s);};
+  add("%PDF-1.4\n");obj(1,"<</Type/Catalog/Pages 2 0 R>>\nendobj\n");obj(2,"<</Type/Pages/Count "+cs.length+"/Kids["+cs.map((_,i)=>(3+i*3)+" 0 R").join(" ")+"]>>\nendobj\n");
+  cs.forEach((c,i)=>{const k=3+i*3,j=Uint8Array.from(atob(c.toDataURL("image/jpeg",.85).split(",")[1]),z=>z.charCodeAt(0)),s="q 595 0 0 842 0 0 cm /I Do Q";
+    obj(k,"<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</I "+(k+1)+" 0 R>>>>/Contents "+(k+2)+" 0 R>>\nendobj\n");
+    obj(k+1,"<</Type/XObject/Subtype/Image/Width "+c.width+"/Height "+c.height+"/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length "+j.length+">>\nstream\n");add(j);add("\nendstream\nendobj\n");
+    obj(k+2,"<</Length "+s.length+">>\nstream\n"+s+"\nendstream\nendobj\n");});
+  const x=n;add("xref\n0 "+off.length+"\n0000000000 65535 f \n"+off.slice(1).map(o=>String(o).padStart(10,"0")+" 00000 n \n").join("")+"trailer\n<</Size "+off.length+"/Root 1 0 R>>\nstartxref\n"+x+"\n%%EOF");
+  return new Blob(P,{type:"application/pdf"});}
+$("pdf").onclick=async()=>{if(!sheet().length){$("fbm").textContent="पहले ऊपर केस भरिए।";return;}
+  const f=new File([makePdf(pages())],"Case_sheet.pdf",{type:"application/pdf"});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:"Case sheet"});$("fbm").textContent="PDF भेजने के लिए दे दी गई।";return;}catch(e){if(e.name==="AbortError"){$("fbm").textContent="PDF नहीं भेजी गई।";return;}}}
+  const a=document.createElement("a"),h=URL.createObjectURL(f);a.href=h;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(h),60000);
+  $("fbm").textContent="PDF डाउनलोड हो गई। अब इसे Downloads से WhatsApp या ईमेल पर भेज दें।";};
+function start(d){let o=d&&d.S;if(!o)try{o=JSON.parse(localStorage.getItem(KEY));}catch(e){}if(o&&Array.isArray(o.c)&&o.f)S=Object.assign(fresh(),o);all();}
+const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({S:S}));if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data);
+}</script></body></html>
