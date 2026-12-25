@@ -21,19 +21,23 @@ input,textarea{width:100%;font:inherit;color:inherit;background:var(--bg);border
 :is(button,input,textarea,a,summary):focus-visible{outline:3px solid var(--g);outline-offset:2px}
 .box{background:var(--soft);border-radius:14px;padding:14px;margin:4px 0 14px}
 .row{display:flex;gap:12px;align-items:baseline;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 2px;background:none}
-.row b{flex:0 0 116px;font-weight:600}.row span{flex:1;color:var(--mut);overflow-wrap:anywhere}.row i{font-style:normal;color:var(--g);font-size:20px;line-height:1}.row.has span{color:var(--ink)}
+.row b{flex:0 0 132px;font-weight:600}.row span{flex:1;color:var(--mut);overflow-wrap:anywhere}.row i{font-style:normal;color:var(--g);font-size:20px;line-height:1}.row.has span{color:var(--ink)}
 .row[aria-expanded=true]{color:var(--g)}
 .main{display:inline-flex;align-items:center;justify-content:center;background:var(--head);border-color:var(--head);color:#fff;border-radius:12px;font-weight:600;text-decoration:none;padding:11px 18px}
 a.btn{display:inline-flex;align-items:center;text-decoration:none;border-radius:12px}.act{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 18px}
 dl{margin:8px 0}dt{font-size:14px;color:var(--mut);margin-top:10px}dd{margin:0;overflow-wrap:anywhere;white-space:pre-line}
+.tabs{display:flex;flex-wrap:wrap;gap:4px 16px;margin:4px 0 12px}.tabs button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;padding:10px 0;color:inherit}.tabs button[aria-pressed=true]{background:none;color:#285b50;border-bottom-color:#285b50;font-weight:600}.tabs .att,.tabs .att[aria-pressed=true]{color:#a32c22}
 </style></head><body>
 <header><div><h1>Homoeopathic case taking, by tapping</h1><p>एक केस भरकर देखिए और बताइए कि आपकी केस टेकिंग इससे हो सकती है या नहीं। मरीज़ का असली नाम या मोबाइल न लिखें।</p></div></header>
 <main>
-<section><h2>Chief complaints</h2><p class="n">Type in English, Hinglish or Hindi, or tap one. Tap a symptom again for ++ and +++, a fourth tap removes it.</p>
-<input id="find" type="search" autocomplete="off" aria-label="Find a complaint" placeholder="stone, ghutna, kamar, safed pani, period"><div class="k" id="list"></div><div id="form"></div></section>
-<section><h2>Physical generals</h2><p class="n">Tap a line to open it.</p><div id="s0"></div></section>
-<section><h2>Mental generals and sleep</h2><div id="s1"></div></section>
-<section><h2>History</h2><div id="s2"></div></section>
+<section><h2>Patient Details</h2><p class="n">Tap a line to open it. Do not write the name, mobile or address.</p><div id="sP"></div></section>
+<section><h2>Provisional Diagnosis</h2><div id="sD"></div></section>
+<section><h2>Chief Complaints</h2><p class="n">Type in English, Hinglish or Hindi, or tap one. Tap a symptom again for ++ and +++, a fourth tap removes it.</p>
+<input id="find" type="search" autocomplete="off" aria-label="Find a complaint" placeholder="stone, ghutna, kamar, safed pani, period"><div class="k" id="list"></div><div id="form"></div><div id="sA"></div></section>
+<section><h2>Physical Examination</h2><div id="sE"></div></section>
+<section><h2>Patient as a Whole</h2><p class="n">Tap once to select, again for ++ and +++, a fourth tap removes it.</p><div id="sW"></div></section>
+<section><h2>Mind</h2><p class="n">Tap again and again: +, ++, +++, −, then off. − means absent.</p><div id="sM"></div></section>
+<section><h2>History</h2><div id="sH"></div></section>
 <section><h2>Your case sheet</h2><div id="sheet"></div><div class="act"><button class="main" id="copy" type="button">Copy case</button><button id="clear" type="button">Start a new case</button></div><p class="n" id="msg" role="status">The case stays on this phone until you send it.</p></section>
 <section><h2>आपकी राय</h2><p>केस भरने के बाद ये चार जवाब दीजिए।</p><label for="who">आपका नाम</label><input id="who" autocomplete="name" placeholder="Dr."><div id="fb"></div><label for="fbt">क्या जोड़ें, हटाएँ या बदलें?</label><textarea id="fbt" rows="3"></textarea>
 <div class="act"><a class="main" id="wa" href="https://wa.me/" target="_blank" rel="noopener">पूरा केस और राय WhatsApp करें</a><button id="pdf" type="button">PDF बनाकर भेजें</button><button id="fbc" type="button">केस और राय कॉपी करें</button></div><p class="n" id="fbm" role="status">दोनों बटन से आपका भरा हुआ केस और राय साथ जाते हैं। WhatsApp में उसी डॉक्टर को चुनें जिसने यह लिंक भेजा है।</p></section>
@@ -197,83 +201,89 @@ Worse:Evening,Night,Uncovering
 Thirst:Large thirst,Small sips often,No thirst
 With it:Body ache,Headache,Cough,Loose stool,Burning urination,Rash,Weakness
 !:Very drowsy or confused,Stiff neck,Bleeding spots,Breathless,Over 5 days`;
-// Case history fields: name:options
-const FIELDS=[`Thermal:Hot,Chilly,Ambithermal,Wants fan,Wants covering
-Appetite:Good,Less,Excessive,Full after little food,Hungry at night
-Thirst:Large quantity,Small sips often,Less,Thirstless,Dry mouth without thirst,Wants cold water,Wants warm water
-Desires:Sweet,Salty,Sour,Spicy,Fish,Egg,Meat,Milk,Fried food,Cold drinks,Warm food,Ice,Tea / coffee,Not specific
-Aversions:Milk,Sweet,Sour,Bitter,Fatty food,Meat,Egg,Bread / roti,Not specific
-Does not suit:Milk,Fatty food,Sour,Spicy,Cold food,Egg,Onion,Wheat
-Stool:Normal,Hard,Loose,Irregular,Loose after breakfast,Not satisfied,Has to strain,Offensive
-Urine:Normal,Burning,Frequent,Frequent at night,Offensive,Scanty
-Perspiration:Scanty,Profuse,On head,On face,Palms and soles,Armpits,Covered parts,Offensive,Stains cloth,At night
-Tongue:Clean,White coated,Yellow coated,Dry,Moist,Cracked,Red tip,Teeth marks
-Sensitive to:Sun,Noise,Bright light,Touch,Tight clothes,Strong smell,Weather change,Damp / rain,Moon phases
-Side affected:Right,Left,Right then left,Left then right,No fixed side`,
-`Nature:Mild,Irritable,Weeps easily,Cheerful,Serious,Stubborn,Dominating,Quarrelsome,Indifferent,Hurried,Restless,Very neat,Jealous,Suspicious
-With people:Talks a lot,Quiet,Shy,Keeps things inside,Shares easily,Wants company,Wants to be alone
-Anger:Rarely angry,Shows it,Holds it in,Shouts,Throws things,Weeps with anger,Sorry afterwards,Keeps a grudge,Forgives soon
-Anxious about:Health,Future,Family,Children,Money,Work,Small things,Before an event,Feels guilty
-Fear of:Dark,Being alone,Death,Disease,Heights,Crowd,Closed place,Animals,Thunder,Failure,No fear
-Easily hurt by:Rude words,Criticism,Contradiction,Injustice,Insult,Being ignored,Seeing others in pain
-When consoled:Feels better,Feels worse,Weeps more,Does not like it
-Confidence:Confident,Low confidence,Decides quickly,Cannot decide,Depends on others,Takes responsibility
-Memory, work:Good memory,Forgetful,Forgets names,Poor concentration,Makes mistakes,Slow,Hard working,Lazy
-Mental cause:Grief,Loss of loved one,Love disappointment,Money loss,Insult,Anger held in,Fright,Family quarrels,Work or exam stress,Long domination,Not known
-As a child:Mild,Shy,Stubborn,Naughty,Fearful,Clinging,Weepy,Studious
-Sleep:Sound,Disturbed,Falls asleep late,Wakes at 3 am,Light,Sleepy in day,Not refreshed,On back,On side,On abdomen
-Dreams:Falling from height,Snakes,Dead people,Water,Frightful,Flying,Daily work,Exams,None remembered`,
-`Past illness:Typhoid,Jaundice,Malaria,Dengue,Tuberculosis,Skin disease,Asthma,Surgery,Injury,Nothing important
-Father's side:Diabetes,High BP,Heart disease,Asthma,Tuberculosis,Cancer,Skin disease,Joint disease,Nothing important
-Mother's side:Diabetes,High BP,Heart disease,Asthma,Tuberculosis,Cancer,Skin disease,Joint disease,Nothing important
-Menstrual history:Regular,Irregular,Early,Late,Scanty,Profuse,Painful,Menopause,Not applicable
-Obstetric history:Normal delivery,Caesarean,Miscarriage,Difficulty conceiving,Not applicable
-Vaccination:Complete,Partial,Trouble after vaccine,Not known
-Medicines now:None,BP medicine,Diabetes medicine,Thyroid medicine,Painkillers,Steroids,Hormone pills,Drug allergy
-Habits:Vegetarian,Non-vegetarian,Sitting work,Physical work,Late nights,Irregular meals
-Addictions:None,Tobacco,Smoking,Alcohol,Tea / coffee`];
+// Only the boxes of the HomoeoPro case history sheet, same order. Line = name:options.
+// "^" one choice only, "*" taps also have minus. Ten options show, the rest open with More.
+const FIELDS=[["P","Patient Details",`Sex^:Male,Female,Other
+Marital Status^:Unmarried,Married,Widowed,Divorced
+Occupation^:Student,Housewife,Farmer,Labour,Shopkeeper,Office job,Teacher,Driver,Business,Retired`],
+["D","Provisional Diagnosis",`Provisional Diagnosis:Renal calculus,Migraine,Cervical spondylosis,Osteoarthritis knee,Rheumatoid arthritis,GERD,Piles,Allergic rhinitis,Asthma,Eczema`],
+["A","Chief Complaints",`Associated Complaints / Constitution / Concomitants:Weakness,Giddiness,Bodyache,Nausea,Gas,Palpitation,Weight loss,Lean,Medium built,Obese`],
+["E","Physical Examination",`Pulse^:60-70,70-80,80-90,90-100,Over 100,Irregular
+B.P.^:100/70,110/70,120/80,130/80,140/90,150/90,160/100
+Temp^:Normal,99,100,101,102,103,104
+R.R.^:14-16,18,20,22,24,Over 24
+Tongue:Clean,White coated,Yellow coated,Dry,Moist,Cracked,Red tip,Teeth marks,Ulcers,Bitter taste`],
+["W","Patient as a Whole",`Desires:Salty,Sweet,Sour,Spicy,Milk,Curd,Buttermilk,Potato,Cold drinks,Tea,Extra salt on food,Sweet curd,Sour curd,Fried potato,Butter / ghee,Egg,Fish,Meat,Fried food,Pickle,Lemon,Onion,Fruit,Ice cream,Ice,Warm food,Coffee,Chalk / mud
+Aversions:Milk,Sweet,Sour,Salty,Spicy,Fatty food,Curd,Potato,Meat,Egg,Buttermilk,Sour curd,Butter / ghee,Fish,Onion,Garlic,Green vegetables,Pulses,Gram flour (besan),Roti / bread,Rice,Fruit,Bitter,Cold drinks,Warm food,Tea,Smell of food
+Appetite:Good,Moderate,Less,Excessive,Full after little food,Cannot bear hunger,Hungry at night,Irregular
+Thirst:Normal,Large quantity at long gaps,Small sips often,Thirstless,Dry mouth without thirst,Cold water,Warm water,At night
+Stool:Normal,Hard,Loose,Every 2-3 days,Has to strain,Not satisfied,Sudden urging,Offensive,Mucus,Blood
+Urine:Normal,Burning,Frequent,Frequent at night,Scanty,Profuse,Sudden urging,Offensive,Dark yellow,Dribbling
+Perspiration:Less,Profuse,Head,Face,Armpits,Palms and soles,Offensive,Stains yellow,Stains white,In sleep
+Thermal Reaction^:Hot,Chilly,Ambithermal
+Addictions:None,Tobacco,Gutkha,Smoking,Alcohol,Tea,Coffee,Sleeping pills`],
+["M","Mind",`Mind*:Anger,Irritable,Anxiety,Fear,Sadness,Weeps easily,Better by consolation,Desires company,Sensitive,Restless,Averse to company,Talkative,Reserved,Obstinate,Suspicious,Jealous,Lack of confidence,Forgetful,Hurried,Fastidious,Indifferent,Affectionate,Fear of being alone,Fear of death,Anxiety about health,Anxiety before an event,Worse by contradiction,Ailments from grief`],
+["H","History",`Sleep / Dreams:Sound sleep,Disturbed,Falls asleep late,Not refreshed,Talks in sleep,Dreams of falling,Dreams of snakes,Dreams of dead people,Frightful dreams,Dreams of daily work
+Menstrual History:Regular,Irregular,Early,Late,Scanty,Profuse,Painful,Clots,Stopped,Menopause
+Obstetric History:Normal delivery,Caesarean,Miscarriage,Abortion,No children,1 child,2 children,3 or more
+Sexual History:Normal,Desire increased,Desire less,Early discharge,Weak erection,Night discharge,Painful coition
+H/O Vaccination:Complete,Partial,None,Trouble after vaccine,Not known
+Past History:Typhoid,Jaundice,Malaria,Dengue,Tuberculosis,Skin disease treated,Asthma,Stone,Surgery,Injury
+Family History \u2014 Paternal:Diabetes,High BP,Heart disease,Asthma,Tuberculosis,Cancer,Skin disease,Joint disease,Thyroid,Nothing important
+Family History \u2014 Maternal:Diabetes,High BP,Heart disease,Asthma,Tuberculosis,Cancer,Skin disease,Joint disease,Thyroid,Nothing important`]];
 const ASK=[["भरना कैसा लगा?",["आसान","ठीक","मुश्किल"]],["कितना समय लगा?",["5 मिनट से कम","5-10 मिनट","10 मिनट से ज़्यादा"]],["क्या आपकी केस टेकिंग इससे हो सकती है?",["हाँ","कुछ हद तक","नहीं"]],["क्या इसे रोज़ इस्तेमाल करेंगे?",["हाँ","शायद","नहीं"]]];
 const COMMON=[["Since",["Few days","Few weeks","Few months","1 year","2-5 years","Over 5 years"]],["Began after",["Injury","Getting cold or wet","Grief","Anger","Fright","Fever","Delivery","Stopped skin disease","Long medicine use","Not known"]],["Pattern",["Constant","In attacks","Morning","Evening","Night","Same time daily"]]];
 const OTHER=[["Side",["Right","Left","Both sides","Changes side"]],["Feels like",["Pain","Burning","Itching","Swelling","Weakness","Stiffness","Numbness"]],["Worse",["Morning","Night","Motion","Rest","Cold","Heat","After eating","Touch"]],["Better",["Rest","Motion","Cold","Hot application","Pressure","Open air"]]];
 const parse=l=>{const i=l.indexOf(":");return [l.slice(0,i),l.slice(i+1).split(",")];};
 const C=[];COMPLAINTS.split("\n").forEach(l=>{const p=l.split("|");if(p.length===3)C.push({n:p[0],a:p[1].split(","),r:p[2].split(","),g:COMMON.slice()});else C.at(-1).g.push(parse(l));});
-const F=FIELDS.map(s=>s.split("\n").map(parse));
-const $=i=>document.getElementById(i),KEY="hp-case-trial-1";
+// row = {k:name, one:single choice, m:minus allowed, o:options}
+const F=FIELDS.map(([id,t,s])=>({id:id,t:t,r:s.split("\n").map(l=>{const [n,o]=parse(l);return {k:n.replace(/[\^*]/g,""),one:n.includes("^"),m:n.includes("*"),o:o};})}));
+const male=()=>!!(S.f.Sex&&S.f.Sex.on["Sex|Male"]),shown=g=>!(male()&&/^(Menstrual|Obstetric)/.test(g.k)),rows=()=>F.flatMap(z=>z.r).filter(shown);
+const $=i=>document.getElementById(i),KEY="hp-case-trial-3";
 const fresh=()=>({c:[],cur:"",f:{},fb:{},fbt:"",who:""});
-let S=fresh(),open="";
+let S=fresh(),open="",tab="",all22=false;
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
-const mk=(o,n)=>o+(n>1?" "+"+".repeat(n):"");
+const mk=(o,n)=>o+(n===4?" \u2212":n>1?" "+"+".repeat(n):"");
 const btn=(t,on,fn)=>{const b=el("button","",t);b.type="button";if(on!=null)b.setAttribute("aria-pressed",!!on);b.onclick=()=>fn(b);return b;};
 const def=n=>C.find(x=>x.n===n)||{n:n,a:[],r:[],g:COMMON.concat(OTHER)};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
-// one row of taps: off, on, ++, +++, off
-function taps(opts,pre,st,done){const r=el("div","k");opts.forEach(o=>{const id=pre+"|"+o;r.append(btn(mk(o,st.on[id]),st.on[id],b=>{const n=((st.on[id]||0)+1)%4;if(n)st.on[id]=n;else delete st.on[id];b.textContent=mk(o,n);b.setAttribute("aria-pressed",!!n);done();}));});return r;}
+// one row of taps: off, on, ++, +++, (minus,) off. Ten show first, More opens the rest
+function taps(opts,pre,st,done,minus){const r=el("div","k"),N=minus?5:4;
+  const add=o=>{const id=pre+"|"+o;r.append(btn(mk(o,st.on[id]),st.on[id],b=>{const n=((st.on[id]||0)+1)%N;if(n)st.on[id]=n;else delete st.on[id];b.textContent=mk(o,n);b.setAttribute("aria-pressed",!!n);done();}));};
+  const rest=opts.filter((o,i)=>i>9&&!st.on[pre+"|"+o]);opts.filter(o=>!rest.includes(o)).forEach(add);
+  if(rest.length)r.append(btn("More\u2026",null,b=>{b.remove();rest.forEach(add);}));return r;}
 const chosen=(opts,pre,st)=>opts.filter(o=>st.on[pre+"|"+o]).map(o=>mk(o,st.on[pre+"|"+o]));
 function text(id,ph,st,done){const i=el("input");i.id=id;i.placeholder=ph;i.setAttribute("aria-label",ph);i.autocomplete="off";i.value=st.t;i.oninput=()=>{st.t=i.value;done();};return i;}
 function list(){const q=$("find").value.trim(),l=q.toLowerCase();
   const M=!l?C:C.filter(x=>x.a.some(a=>a.startsWith(l)||(a.length>2&&l.includes(a)))||l.split(/\s+/).every(w=>(" "+x.n.toLowerCase()).includes(" "+w)));
-  $("list").replaceChildren(...M.map(x=>btn(x.n,S.c.some(c=>c.n===x.n),()=>pick(x.n))));
-  if(l&&!M.some(x=>x.n.toLowerCase()===l))$("list").append(btn("+ Add \u201c"+q+"\u201d",null,()=>pick(q)));}
-function pick(n){if(!S.c.some(c=>c.n===n))S.c.push({n:n,on:{},t:""});S.cur=n;$("find").value="";list();form();changed();$("form").scrollIntoView({block:"start"});}
+  const V=l||all22?M:M.filter((x,i)=>i<10||S.c.some(c=>c.n===x.n));$("list").replaceChildren(...V.map(x=>btn(x.n,S.c.some(c=>c.n===x.n),()=>pick(x.n))));
+  if(V.length<M.length)$("list").append(btn("More\u2026",null,()=>{all22=true;list();}));if(l&&!M.some(x=>x.n.toLowerCase()===l))$("list").append(btn("+ Add \u201c"+q+"\u201d",null,()=>pick(q)));}
+function pick(n){if(!S.c.some(c=>c.n===n))S.c.push({n:n,on:{},t:""});S.cur=n;tab="";$("find").value="";list();form();changed();$("form").scrollIntoView({block:"start"});}
 function form(){const st=S.c.find(c=>c.n===S.cur),f=$("form");if(!st){f.replaceChildren();return;}
-  const x=def(st.n),d=el("div","box");d.append(el("h3","",x.n));
-  x.g.forEach(([k,v])=>{const w=el("div",k==="!"?"red":"");w.append(el("div","n",k==="!"?"Needs attention":k),taps(v,k,st,changed));d.append(w);});
+  const x=def(st.n),d=el("div","box");d.append(el("h3","",x.n));// one group open at a time, so only a few suggestions show
+  const nm=k=>k==="!"?"Needs attention":k,g=x.g.find(z=>z[0]===tab)||x.g[0],T=el("div","tabs");
+  x.g.forEach(z=>{const n=chosen(z[1],z[0],st).length,b=btn(nm(z[0])+(n?" ("+n+")":""),z===g,()=>{tab=z[0];form();});if(z[0]==="!")b.className="att";T.append(b);});
+  const w=el("div",g[0]==="!"?"red":"");w.append(taps(g[1],g[0],st,()=>{const n=chosen(g[1],g[0],st).length;T.children[x.g.indexOf(g)].textContent=nm(g[0])+(n?" ("+n+")":"");changed();}));d.append(T,w);
   d.append(text("own-words","Anything else, in the patient's own words",st,changed));
   const r=x.r.filter(n=>!S.c.some(c=>c.n===n));if(r.length){const k=el("div","k");r.forEach(n=>k.append(btn("+ "+n,null,()=>pick(n))));d.append(el("div","n","Often comes with"),k);}
   const a=el("div","act");a.append(btn("Done, add another complaint",null,()=>{S.cur="";form();changed();$("find").focus();}),btn("Remove this complaint",null,()=>{S.c=S.c.filter(c=>c.n!==st.n);S.cur="";list();form();changed();}));d.append(a);f.replaceChildren(d);}
 const fst=k=>S.f[k]||(S.f[k]={on:{},t:""});
-const fval=([k,v])=>{const s=S.f[k];return s?chosen(v,k,s).concat(s.t.trim()||[]).join(", "):"";};
-function fields(){F.forEach((G,i)=>{$("s"+i).replaceChildren(...G.flatMap(g=>{const k=g[0],o=open===k,b=el("button","row");b.type="button";b.id="r-"+k.replace(/\W/g,"");b.setAttribute("aria-expanded",o);
+const fval=g=>{const s=S.f[g.k];if(!s)return "";const a=chosen(g.o,g.k,s);if(s.t.trim())a.push(s.t.trim());return a.join(", ");};
+function one(v,p,st,done){const r=el("div","k");v.forEach(o=>r.append(btn(o,st.on[p+"|"+o],()=>{const w=st.on[p+"|"+o];st.on={};if(!w)st.on[p+"|"+o]=1;done();})));return r;}
+function fields(){F.forEach(z=>{$("s"+z.id).replaceChildren(...z.r.filter(shown).flatMap(g=>{const k=g.k,o=open===k,b=el("button","row");b.type="button";b.id="r-"+k.replace(/\W/g,"");b.setAttribute("aria-expanded",o);
   const sp=el("span"),show=()=>{const v=fval(g);sp.textContent=v||"Tap to fill";b.classList.toggle("has",!!v);};show();b.append(el("b","",k),sp,el("i","",o?"\u2212":"+"));
   b.onclick=()=>{open=o?"":k;fields();const n=$(b.id);n.focus({preventScroll:true});if(n.getBoundingClientRect().top<0)n.scrollIntoView();};if(!o)return [b];
-  const d=el("div","box"),st=fst(k),up=()=>{show();changed();};d.append(taps(g[1],k,st,up),text("t-"+b.id,"Write more",st,up));
-  const N=F.flat(),nx=N[N.findIndex(z=>z[0]===k)+1];if(nx)d.append(btn("Next: "+nx[0],null,()=>{open=nx[0];fields();$("r-"+nx[0].replace(/\W/g,"")).scrollIntoView({block:"center"});}));return [b,d];}));});}
+  const d=el("div","box"),st=fst(k),up=()=>{show();changed();};
+  d.append(g.one?one(g.o,k,st,()=>{fields();changed();}):taps(g.o,k,st,up,g.m));
+  d.append(text("t-"+b.id,"Write more",st,up));
+  const N=rows(),nx=N[N.findIndex(y=>y.k===k)+1];if(nx)d.append(btn("Next: "+nx.k,null,()=>{open=nx.k;fields();$("r-"+nx.k.replace(/\W/g,"")).scrollIntoView({block:"center"});}));return [b,d];}));});}
 function line(c){const x=def(c.n),p=x.g.map(([k,v])=>[k==="!"?"NEEDS ATTENTION":k,chosen(v,k,c).join(", ")]).filter(a=>a[1]).map(a=>a[0]+": "+a[1]);if(c.t.trim())p.push("\u201c"+c.t.trim()+"\u201d");return c.n+(p.length?" | "+p.join(" | "):"");}
-function sheet(){const R=[];if(S.c.length)R.push(["Chief complaints",S.c.map((c,i)=>(i+1)+". "+line(c)).join("\n")]);F.flat().forEach(g=>{const v=fval(g);if(v)R.push([g[0],v]);});return R;}
+function sheet(){const R=[];F.forEach(z=>{if(z.id==="A"&&S.c.length)R.push(["Chief Complaints",S.c.map((c,i)=>(i+1)+". "+line(c)).join("\n")]);
+    R.push(...z.r.filter(shown).map(g=>[g.k,fval(g)]).filter(x=>x[1]));});return R;}
 function changed(){const R=sheet();if(R.length){const d=el("dl");R.forEach(([a,b])=>d.append(el("dt","",a),el("dd","",b)));$("sheet").replaceChildren(d);}else $("sheet").replaceChildren(el("p","n","What you tap above is written here."));wa();save();}
 const fbText=()=>"Case taking tool, my feedback\n"+(S.who.trim()?"नाम: "+S.who.trim()+"\n":"")+ASK.map(([q])=>q+" "+(S.fb[q]||"-")).join("\n")+(S.fbt.trim()?"\nसुझाव: "+S.fbt.trim():"");
 function feed(){$("fb").replaceChildren(...ASK.flatMap(([q,o])=>{const k=el("div","k");o.forEach(a=>k.append(btn(a,S.fb[q]===a,()=>{S.fb[q]=a;feed();save();})));return [el("div","",q),k];}));wa();}
-const caseText=()=>sheet().map(r=>r[0]+": "+(r[0]==="Chief complaints"?"\n":"")+r[1]).join("\n"),allText=()=>{const c=caseText();return fbText()+(c?"\n\nCASE SHEET\n"+c:"");};
+const caseText=()=>sheet().map(r=>r[0]+": "+(r[0]==="Chief Complaints"?"\n":"")+r[1]).join("\n"),allText=()=>{const c=caseText();return fbText()+(c?"\n\nCASE SHEET\n"+c:"");};
 // very long links can fail, so a long case goes through the phone's share sheet instead
 const LONG=6000;
 function wa(){const t=encodeURIComponent(allText());$("wa").href="https://wa.me/?text="+(t.length>LONG?encodeURIComponent(fbText()+"\n\n(केस लंबा है, PDF अलग से भेज रहे हैं)"):t);}
